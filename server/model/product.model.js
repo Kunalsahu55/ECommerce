@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema(
   {
@@ -9,18 +9,8 @@ const productSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: [true, "Product description is required"],
       trim: true,
-    },
-    price: {
-      type: Number,
-      required: [true, "Product price is required"],
-      min: [0, "Price cannot be negative"],
-    },
-    discountPrice: {
-      type: Number,
-      default: 0,
-      min: [0, "Discount price cannot be negative"],
+      default: "",
     },
     category: {
       type: String,
@@ -29,31 +19,17 @@ const productSchema = new mongoose.Schema(
     },
     image: {
       type: String,
-      required: [true, "Product image URL is required"],
+      default: "",
     },
-    images: {
-      type: [String],
-      default: [],
+    url: {
+      type: String,
+      trim: true,
+      default: "",
     },
-    stock: {
-      type: Number,
-      required: true,
-      default: 0,
-      min: [0, "Stock cannot be negative"],
-    },
-    rating: {
+    price: {
       type: Number,
       default: 0,
-      min: 0,
-      max: 5,
-    },
-    numReviews: {
-      type: Number,
-      default: 0,
-    },
-    isFeatured: {
-      type: Boolean,
-      default: false,
+      min: [0, "Price cannot be negative"],
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -67,4 +43,4 @@ const productSchema = new mongoose.Schema(
 
 const Product = mongoose.model("Product", productSchema);
 
-export default Product;
+module.exports = Product;
