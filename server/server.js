@@ -9,7 +9,10 @@ dotenv.config()
 
 const app = express()
 
-app.use(cors())
+app.use(cors({
+  origin: ['https://kunalsahu55.github.io', 'http://localhost:5173'],
+  credentials: true
+}));
 app.use(express.json())
 
 const PORT = 5000

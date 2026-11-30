@@ -6,7 +6,7 @@ const dotenv = require("dotenv")
 dotenv.config()
 
 const genToken = (id, role) => {
-    return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '7d' })
+    return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '3d' })
 }
 
 const register = async (req, res) => {
