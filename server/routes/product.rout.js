@@ -1,21 +1,23 @@
-const express =require("express")
-const { admin } = require("../middleware/auth.middleware")
-const {getProducts,getProductById,createProduct,updateProduct,deleteProduct}= require("../controllers/product.controller")
-const router = express.Router()
+const express = require("express");
+const auth = require("../middleware/auth.middleware");
+const {
+  getProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} = require("../controllers/product.controller");
 
-router.get('/',getProducts)
+const router = express.Router();
 
-router.get('/:id',getProductById)
+// Agar auth.middleware direct function export kare ya { admin } export kare, dono handle ho jayenge
+const admin = typeof auth === "function" ? auth : auth.admin;
 
-//Create Product
-router.post('/',admin,createProduct)
+router.get("/", getProducts);
+router.get("/:id", getProductById);
 
-//Update Product
-router.put('/:id',admin,updateProduct)
+router.post("/", admin, createProduct);
+router.put("/:id", admin, updateProduct);
+router.delete("/:id", admin, deleteProduct);
 
-//Delete Product
-router.delete('/:id',admin,deleteProduct)
-
-
-
-module.exports = router
+module.exports = router;
