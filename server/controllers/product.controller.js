@@ -1,101 +1,46 @@
-const Product = require("../model/product.model");
+const mongoose = require("mongoose");
 
-// 1. Get All Products
-const getProducts = async (req, res) => {
-  try {
-    const filters = {};
-    if (req.query.category && req.query.category !== 'All') {
-      filters.category = req.query.category;
-    }
-    if (req.query.search) {
-      filters.title = { $regex: req.query.search, $options: 'i' };
-    }
-
-    const products = await Product.find(filters)
-      .populate('createdBy', 'name email')
-      .lean();
-
-    return res.status(200).json(products);
-  } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+const productSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Product title is required"],
+      trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    category: {
+      type: String,
+      required: [true, "Category is required"],
+      trim: true,
+    },
+    image: {
+      type: String,
+      default: "",
+    },
+    url: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    price: {
+      type: Number,
+      default: 0,
+      min: [0, "Price cannot be negative"],
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+  },
+  {
+    timestamps: true,
   }
-};
+);
 
-// 2. Get Single Product
-const getProductById = async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id)
-      .populate('createdBy', 'name email')
-      .lean();
+const Product = mongoose.model("Product", productSchema);
 
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-
-    return res.status(200).json(product);
-  } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
-  }
-};
-
-// 3. Create Product (Bina stock / quantity ke)
-const createProduct = async (req, res) => {
-  try {
-    const { title, description, category, image, url, price, createdBy } = req.body;
-
-    const product = await Product.create({
-      title,
-      description,
-      category,
-      image,
-      url,
-      price: price || 0,
-      createdBy: createdBy || req.user?._id
-    });
-
-    return res.status(201).json(product);
-  } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
-  }
-};
-
-// 4. Update Product
-const updateProduct = async (req, res) => {
-  try {
-    // req.body me se stock aur quantity safe-side strip kar rahe hain
-    const { quantity, stock, ...updateData } = req.body;
-
-    const product = await Product.findByIdAndUpdate(req.params.id, updateData, { new: true });
-    
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-
-    return res.status(200).json(product);
-  } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
-  }
-};
-
-// 5. Delete Product
-const deleteProduct = async (req, res) => {
-  try {
-    const product = await Product.findByIdAndDelete(req.params.id);
-    
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-
-    return res.status(200).json({ message: 'Product deleted successfully' });
-  } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
-  }
-};
-
-module.exports = {
-  getProducts,
-  getProductById,
-  createProduct,
-  updateProduct,
-  deleteProduct
-};
+module.exports = Product;
